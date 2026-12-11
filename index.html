@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#092E25">
+
+<title>IMO | 벼·보리 이모작 전환 의사결정 지원 시스템</title>
+
+<link rel="stylesheet"
+ href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
+ rel="stylesheet">
+
+<link rel="stylesheet"
+ href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<div class="app-shell">
+
+<!-- 좌측 사이드바 -->
+<aside class="sidebar" id="sidebar">
+
+    <a class="brand" href="#dashboard">
+        <div class="brand-symbol">
+            <svg viewBox="0 0 48 48" fill="none">
+                <rect width="48" height="48" rx="13"
+                      fill="#8EE5B8"/>
+                <path d="M24 39V20"
+                      stroke="#10392D"
+                      stroke-width="3"
+                      stroke-linecap="round"/>
+                <path d="M24 24C9 25 7 15 10 9
+                         C21 9 26 15 24 24Z"
+                      fill="#10392D"/>
+                <path d="M24 29C24 15 34 10 41 12
+                         C42 24 34 30 24 29Z"
+                      fill="#10392D"/>
+            </svg>
+        </div>
+        <span>IMO<span class="brand-dot">.</span></span>
+    </a>
+
+    <div class="brand-description">
+        Intelligent Multi-cropping Opportunity
+    </div>
+
+    <div class="sidebar-divider"></div>
+
+    <div id="navigation"></div>
+
+    <div class="region-control">
+        <label for="regionSelect">연구 지역 선택</label>
+        <select id="regionSelect">
+            <option value="">지역을 선택하세요</option>
+        </select>
+        <p id="regionInfo">19개 연구지역</p>
+    </div>
+
+    <div class="sidebar-bottom">
+        <div class="sidebar-slogan">
+            한 필지,<br>
+            두 번의 가능성<span>.</span>
+        </div>
+        <p>데이터로 발견하는 미래 농업</p>
+
+        <div class="sidebar-divider"></div>
+
+        <div class="team-info">
+            경북대학교<br>
+            농업정보 및 인공지능<br>
+            5조 이모와 조카들
+        </div>
+
+        <div class="edition">
+            RESEARCH EDITION · 2026
+        </div>
+    </div>
+
+</aside>
+
+<!-- 메인 영역 -->
+<main class="workspace">
+
+    <header class="topbar">
+        <div class="header-copy">
+
+            <div class="eyebrow">
+                <span class="live-dot"></span>
+                AGRICULTURAL SPATIAL INTELLIGENCE
+            </div>
+
+            <h1>
+                벼·보리 이모작 전환 적합 필지<br>
+                의사결정 지원 시스템
+            </h1>
+
+            <p class="header-description">
+                위성영상 · 농업환경 데이터 · GIS · AHP · PU Learning
+            </p>
+
+        </div>
+
+        <div class="header-actions">
+
+            <button class="icon-button mobile-menu"
+                    id="mobileMenu"
+                    aria-label="메뉴 열기">
+                <i data-lucide="menu"></i>
+            </button>
+
+            <span class="version-label">
+                <span class="live-dot"></span>
+                Research V2.0
+            </span>
+
+            <button class="primary-button"
+                    id="exportReport" disabled>
+                <i data-lucide="download"></i>
+                보고서 내보내기
+            </button>
+
+        </div>
+    </header>
+
+    <div id="loadingMessage" class="notice">
+        연구 데이터를 불러오는 중입니다.
+    </div>
+
+    <!-- 종합 대시보드 -->
+    <section id="page-dashboard" class="page">
+
+        <div class="section-heading">
+            <div>
+                <span class="section-kicker">01 / OVERVIEW</span>
+                <h2>연구 현황</h2>
+            </div>
+            <span class="subtle-label">전체 19개 연구지역 기준</span>
+        </div>
+
+        <!-- 핵심 통계 -->
+        <div class="kpi-grid">
+
+            <article class="kpi-card">
+                <div class="kpi-top">
+                    <span>전체 분석 필지</span>
+                    <i data-lucide="layers"></i>
+                </div>
+                <div class="kpi-number" id="kpiTotal">—</div>
+                <div class="kpi-caption" id="kpiTotalArea">—</div>
+            </article>
+
+            <article class="kpi-card">
+                <div class="kpi-top">
+                    <span>연구 대상 지역</span>
+                    <i data-lucide="map-pin"></i>
+                </div>
+                <div class="kpi-number" id="kpiRegions">—</div>
+                <div class="kpi-caption">행정구역 단위 공간분석</div>
+            </article>
+
+            <article class="kpi-card">
+                <div class="kpi-top">
+                    <span>단작 추정 필지</span>
+                    <i data-lucide="wheat"></i>
+                </div>
+                <div class="kpi-number" id="kpiSingle">—</div>
+                <div class="kpi-caption">NDVI V2 기반 작부유형 판별</div>
+            </article>
+
+            <article class="kpi-card featured">
+                <div class="kpi-top">
+                    <span>이모작 전환 검토 후보</span>
+                    <i data-lucide="sprout"></i>
+                </div>
+                <div class="kpi-number" id="kpiPriority">—</div>
+                <div class="kpi-caption" id="kpiPriorityArea">—</div>
+            </article>
+
+        </div>
+
+        <!-- 지도 및 필지 상세정보 -->
+        <div class="analysis-grid">
+
+            <article class="panel map-panel">
+
+                <div class="panel-header">
+                    <div>
+                        <span class="section-kicker">SPATIAL ANALYSIS</span>
+                        <h3>공간 적합성 분석</h3>
+                    </div>
+
+                    <button class="secondary-button"
+                            id="expandMap">
+                        <i data-lucide="maximize-2"></i>
+                        지도 확대
+                    </button>
+                </div>
+
+                <div class="map-toolbar">
+
+                    <select id="layerSelect" aria-label="분석 레이어">
+                        <option value="recommend">최종 검토 유형</option>
+                        <option value="crop">NDVI 작부유형</option>
+                        <option value="ahp">AHP 농학적 적합성</option>
+                        <option value="pu">PU 환경 유사성</option>
+                        <option value="cross">AHP × PU 교차평가</option>
+                    </select>
+
+                    <select id="basemapSelect" aria-label="배경지도">
+                        <option value="satellite">위성지도</option>
+                        <option value="street">일반지도</option>
+                    </select>
+
+                </div>
+
+                <div class="map-container">
+
+                    <div id="map">
+                        <div class="map-empty">
+                            <i data-lucide="map"></i>
+                            <strong>공간정보 연결 준비 중</strong>
+                            <span>다음 단계에서 실제 필지를 연결합니다.</span>
+                        </div>
+                    </div>
+
+                    <div class="map-legend" id="mapLegend">
+                        <div class="legend-title">분석 범례</div>
+                        <div><span style="background:#76EDB5"></span>우선 현장검토</div>
+                        <div><span style="background:#D4D98C"></span>품종·작기 조건부</div>
+                        <div><span style="background:#E9B65B"></span>배수 상태 확인</div>
+                        <div><span style="background:#D48B78"></span>복합 제한요인</div>
+                        <div><span style="background:#83958C"></span>기타 필지</div>
+                    </div>
+
+                </div>
+
+                <div class="map-footer">
+                    <span>논 필지 경계 · 농업환경 분석 결과</span>
+                    <span>WGS 84 / EPSG:4326</span>
+                </div>
+
+            </article>
+
+            <!-- 우측 필지 상세 패널 -->
+            <article class="parcel-panel">
+
+                <div class="parcel-header">
+                    <div>
+                        <span class="section-kicker">
+                            SELECTED PARCEL
+                        </span>
+                        <h3>필지 상세 진단</h3>
+                    </div>
+                    <i data-lucide="scan-line"></i>
+                </div>
+
+                <div class="parcel-identity">
+                    <div id="parcelId">선택된 필지 없음</div>
+                    <div id="parcelLocation">
+                        지도에서 필지를 선택하세요.
+                    </div>
+                </div>
+
+                <div class="recommendation-box">
+                    <i data-lucide="sprout"></i>
+                    <div>
+                        <small>최종 교차평가</small>
+                        <strong id="parcelReview">분석 대기</strong>
+                    </div>
+                </div>
+
+                
+<div id="decisionReason"
+     class="decision-reason"
+     aria-live="polite"
+     hidden>
+
+    <div class="decision-reason-title">
+        <i data-lucide="info"></i>
+        판정 이유
+    </div>
+
+    <div id="decisionReasonText"></div>
+
+</div>
+
+<div class="score-grid">
+
+                    <div class="score-card">
+                        <span>AHP 농학적 적합성</span>
+                        <strong id="ahpScore">—</strong>
+                        <small>100점 기준</small>
+                        <div class="progress-track">
+                            <div id="ahpBar"></div>
+                        </div>
+                    </div>
+
+                    <div class="score-card">
+                        <span>PU 환경 유사성</span>
+                        <strong id="puScore">—</strong>
+                        <small>재배 성공 확률 아님</small>
+                        <div class="progress-track">
+                            <div id="puBar"></div>
+                        </div>
+                    </div>
+
+                </div>
+
+                
+
+<div id="parcelExtra" hidden>
+
+    <section class="parcel-environment">
+
+        <div class="detail-section-label">
+            <i data-lucide="activity"></i>
+            핵심 농업환경
+        </div>
+
+        <div class="environment-grid">
+
+            <div class="environment-item">
+                <span>작기 여유일수</span>
+                <strong id="detailMargin">—</strong>
+            </div>
+
+            <div class="environment-item">
+                <span>배수등급</span>
+                <strong id="detailDrainage">—</strong>
+            </div>
+
+            <div class="environment-item">
+                <span>밭 적성등급</span>
+                <strong id="detailSoilGrade">—</strong>
+            </div>
+
+            <div class="environment-item">
+                <span>지역 내 PU 상대순위</span>
+                <strong id="detailPURank">—</strong>
+            </div>
+
+            <div class="environment-item">
+                <span>가을 수분 유효연수</span>
+                <strong id="detailFlexYears">—</strong>
+            </div>
+
+            <div class="environment-item">
+                <span>월동기 저온 지표</span>
+                <strong id="detailWinter">—</strong>
+            </div>
+
+        </div>
+
+    </section>
+
+    <details class="parcel-accordion" open>
+
+        <summary>
+            AHP 농학적 평가 세부항목
+        </summary>
+
+        <div id="ahpComponents"></div>
+
+    </details>
+
+    <details class="parcel-accordion">
+
+        <summary>
+            토양화학성 분석
+        </summary>
+
+        <div id="soilComponents"></div>
+
+        <p class="parcel-footnote">
+            토양화학성은 공간보간 추정값입니다.
+            일반 논 적정범위와의 비교이며,
+            보리 특화 시비 처방이 아닙니다.
+        </p>
+
+    </details>
+
+    <details class="parcel-accordion">
+
+        <summary>
+            자료 신뢰도 및 추가 확인사항
+        </summary>
+
+        <div id="parcelUncertainty"></div>
+
+    </details>
+
+    <p class="parcel-footnote">
+        본 결과는 이모작 전환 검토를 위한
+        연구용 의사결정 지원 정보입니다.
+        최종 재배 판단 전 현장 확인이 필요합니다.
+    </p>
+
+</div>
+
+
+<div class="parcel-diagnosis">
+
+                    <div class="diagnosis-column">
+                        <h4>
+                            <i data-lucide="triangle-alert"></i>
+                            주요 제한요인
+                        </h4>
+                        <div id="parcelRisks" class="empty-text">
+                            필지 선택 후 표시
+                        </div>
+                    </div>
+
+                    <div class="diagnosis-column">
+                        <h4>
+                            <i data-lucide="leaf"></i>
+                            대응 및 확인사항
+                        </h4>
+                        <div id="parcelActions" class="empty-text">
+                            필지 선택 후 표시
+                        </div>
+                    </div>
+
+                </div>
+
+                <button class="parcel-report-button"
+                        id="parcelReport" disabled>
+                    상세 진단 보고서
+                    <i data-lucide="arrow-up-right"></i>
+                </button>
+
+            </article>
+
+        </div>
+
+        <!-- 하단 분석 차트 -->
+        <div class="analytics-grid">
+
+            <article class="panel chart-card">
+                <div class="panel-header">
+                    <div>
+                        <span class="section-kicker">CROP PATTERN</span>
+                        <h3>작부유형 분포</h3>
+                    </div>
+                    <i data-lucide="chart-pie"></i>
+                </div>
+                <div class="chart-body">
+                    <canvas id="cropChart"></canvas>
+                </div>
+                <p class="chart-note">
+                    NDVI 기반 추정 결과이며 실제 재배작물 확인이 필요합니다.
+                </p>
+            </article>
+
+            <article class="panel chart-card">
+                <div class="panel-header">
+                    <div>
+                        <span class="section-kicker">CANDIDATE REVIEW</span>
+                        <h3>전환 검토 후보 분포</h3>
+                    </div>
+                    <i data-lucide="chart-column"></i>
+                </div>
+                <div class="chart-body">
+                    <canvas id="reviewChart"></canvas>
+                </div>
+                <p class="chart-note">
+                    AHP와 PU 교차평가 후 제한요인을 분류한 결과입니다.
+                </p>
+            </article>
+
+            <article class="panel chart-card">
+                <div class="panel-header">
+                    <div>
+                        <span class="section-kicker">AGRONOMIC MODEL</span>
+                        <h3>AHP 평가항목 가중치</h3>
+                    </div>
+                    <i data-lucide="sliders-horizontal"></i>
+                </div>
+                <div class="chart-body">
+                    <canvas id="weightChart"></canvas>
+                </div>
+                <p class="chart-note">
+                    기존 연구의 가중치 체계를 유지합니다.
+                </p>
+            </article>
+
+        </div>
+
+        <!-- 연구 모델 구조 -->
+        <article class="panel workflow-panel">
+
+            <div class="panel-header">
+                <div>
+                    <span class="section-kicker">DECISION FRAMEWORK</span>
+                    <h3>데이터에서 농업 의사결정까지</h3>
+                </div>
+            </div>
+
+            <div class="workflow">
+
+                <div class="workflow-step">
+                    <i data-lucide="satellite"></i>
+                    <strong>농업환경 데이터</strong>
+                    <small>위성영상 · 토양 · 기상</small>
+                </div>
+
+                <i data-lucide="chevron-right"></i>
+
+                <div class="workflow-step">
+                    <i data-lucide="scan"></i>
+                    <strong>NDVI 작부유형 판별</strong>
+                    <small>단작 · 이모작 · 불확실</small>
+                </div>
+
+                <i data-lucide="chevron-right"></i>
+
+                <div class="workflow-step">
+                    <i data-lucide="network"></i>
+                    <strong>AHP × PU</strong>
+                    <small>농학적 평가와 환경 유사성</small>
+                </div>
+
+                <i data-lucide="chevron-right"></i>
+
+                <div class="workflow-step final-step">
+                    <i data-lucide="sprout"></i>
+                    <strong>전환 후보 및 진단</strong>
+                    <small>농업인 · 정책 담당자 지원</small>
+                </div>
+
+            </div>
+
+        </article>
+
+    </section>
+
+    <!-- 나머지 메뉴 연결 영역 -->
+    <section id="page-content" class="page" hidden></section>
+
+    <!-- 푸터 -->
+    <footer class="workspace-footer">
+        <span>
+            경북대학교 농업정보 및 인공지능 · 5조 이모와 조카들
+        </span>
+        <span>IMO · Research Edition 2026</span>
+    </footer>
+
+    <p class="research-disclaimer">
+        본 시스템은 연구용 의사결정 지원 시스템입니다.
+        실제 이모작 전환 전 현장 재배조건을 확인해야 하며,
+        분석 결과가 재배 성공이나 수익성을 보장하지 않습니다.
+    </p>
+
+</main>
+
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+
+<script src="js/app.js"></script>
+
+<script src="js/map.js"></script>
+<script src="js/diagnosis.js"></script>
+<script src="js/layers.js"></script>
+<script src="js/interactive.js"></script>
+<script src="js/farmer.js"></script>
+<script src="js/policy.js"></script>
+<script src="js/budget.js"></script>
+<script src="js/sensitivity.js"></script>
+<script src="js/research.js"></script>
+<script src="js/validation.js"></script>
+<script src="js/metrics.js"></script>
+<script src="js/premium.js"></script>
+<script src="js/quadrant.js"></script>
+</body>
+</html>

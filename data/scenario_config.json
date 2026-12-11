@@ -1,0 +1,24 @@
+{
+  "weights": [
+    41,
+    32.5,
+    11,
+    8,
+    7.5
+  ],
+  "components": [
+    "crop_score",
+    "drain_score",
+    "soil_score",
+    "shape_score",
+    "vigor_score"
+  ],
+  "ahp_threshold": 70,
+  "drain_cap_threshold": 0.65,
+  "drain_cap_score": 79.9,
+  "original_candidates": 650,
+  "eligible_count": 4843,
+  "reproduced_count": 4843,
+  "candidate_mismatch": 0,
+  "ready": true
+}
