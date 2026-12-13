@@ -4519,3 +4519,117 @@ body.gis-expanded {
     line-height: normal !important;
     color: #24543B;
 }
+
+
+/* IMO 실시간 교차평가 */
+#compareMatrix {
+    margin: 24px 0;
+    padding: 26px;
+    background: linear-gradient(135deg,#102F25,#173F32);
+    border: 1px solid #426B59;
+    border-radius: 18px;
+    color: #EAF5EE;
+}
+#compareMatrix .cmp-heading small {
+    color: #83D3AC;
+    letter-spacing: 2px;
+    font-size: 11px;
+}
+#compareMatrix h2 {
+    color: #F0FAF3;
+    font-size: 23px;
+    margin: 10px 0;
+}
+#compareMatrix .cmp-heading p {
+    color: #B5D1C0;
+    font-size: 13px;
+}
+.cmp-controls {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 14px;
+    margin: 22px 0 12px;
+}
+.cmp-controls label {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: #FFFFFF08;
+    border: 1px solid #FFFFFF18;
+    padding: 16px;
+    border-radius: 12px;
+    font-size: 13px;
+}
+.cmp-controls strong {
+    font-size: 21px;
+    color: #93E4B9;
+}
+.cmp-controls input {
+    width: 100%;
+    accent-color: #32C88A;
+}
+.cmp-controls select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #527B69;
+    border-radius: 8px;
+    background: #173F32;
+    color: #F0FAF3;
+}
+.cmp-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12px;
+    color: #B5D1C0;
+}
+#cmpPlot svg {
+    display: block;
+    width: 100%;
+    max-height: 530px;
+    margin-top: 15px;
+}
+.cmp-summary {
+    background: #32C88A12;
+    border: 1px solid #32C88A40;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+}
+.cmp-summary strong {
+    color: #93E4B9;
+    font-size: 20px;
+}
+#compareMatrix .data-table {
+    color: #EAF5EE;
+    font-size: 12px;
+}
+#compareMatrix .data-table th,
+#compareMatrix .data-table td {
+    background: #FFFFFF05;
+    color: #D5E5DC;
+    border-color: #FFFFFF14;
+}
+.cmp-dot {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    margin-right: 5px;
+}
+.cmp-note {
+    color: #A6C4B3;
+    font-size: 12px;
+    line-height: 1.7;
+    margin-top: 16px;
+}
+@media(max-width:800px) {
+    .cmp-controls {
+        grid-template-columns: 1fr;
+    }
+    #compareMatrix {
+        padding: 16px;
+    }
+}

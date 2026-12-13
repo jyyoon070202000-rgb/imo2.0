@@ -1273,7 +1273,8 @@ function renderComparisonPage() {
 
             </div>
 
-            <article class="panel feature-panel"
+            <article id="compareMatrix"></article>
+<article class="panel feature-panel"
                 id="compareDiagnosis">
                 제한요인 비교자료를 불러오는 중입니다.
             </article>
@@ -1423,6 +1424,7 @@ function renderComparisonPage() {
     if (parcels.length) {
 
         loadComparisonDiagnosis(parcels);
+        renderCompareMatrix();
     }
 
     refreshIcons();
