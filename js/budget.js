@@ -8,6 +8,9 @@ const SIMPLE_BUDGET = {
 };
 
 function renderSimpleBudget() {
+    /* IMO_POLICY_WORKBENCH_ENTRY */
+    return renderPolicyWorkbench();
+
 
     const root = $("page-content");
 
